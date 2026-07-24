@@ -1,0 +1,41 @@
+{
+  "name": "Customer Feedback Router - Stage 3 Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.clusters",
+        "options": {}
+      },
+      "id": "split-clusters",
+      "name": "Split Out Clusters",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [1920, 220]
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "output": "={{ $json.team }}",
+        "rules": {
+          "values": [
+            { "outputKey": "Product" },
+            { "outputKey": "CS" },
+            { "outputKey": "Growth" },
+            { "outputKey": "Finance" }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "switch-team",
+      "name": "Route By Team",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [2140, 220]
+    }
+  ],
+  "connections": {
+    "Split Out Clusters": { "main": [[{ "node": "Route By Team", "type": "main", "index": 0 }]] }
+  }
+}

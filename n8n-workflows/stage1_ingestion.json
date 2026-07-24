@@ -1,0 +1,158 @@
+{
+  "name": "Customer Feedback Router - Stage 1 Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/data/data/app_reviews.csv",
+        "options": {}
+      },
+      "id": "read-reviews",
+      "name": "Read App Reviews File",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "extract-reviews",
+      "name": "Extract Reviews CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [460, 0]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "name": "source", "type": "string", "value": "app_review" },
+            { "name": "text", "type": "string", "value": "={{$json.content}}" },
+            { "name": "category", "type": "string", "value": "={{$json.category}}" },
+            { "name": "date", "type": "string", "value": "={{$json.created_at}}" },
+            { "name": "record_id", "type": "string", "value": "={{$json.review_id}}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "normalize-reviews",
+      "name": "Normalize Reviews",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [680, 0]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/data/data/support_tickets.csv",
+        "options": {}
+      },
+      "id": "read-tickets",
+      "name": "Read Support Tickets File",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "extract-tickets",
+      "name": "Extract Tickets CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [460, 220]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "name": "source", "type": "string", "value": "support_ticket" },
+            { "name": "text", "type": "string", "value": "={{$json.subject + ': ' + $json.description}}" },
+            { "name": "category", "type": "string", "value": "={{$json.category}}" },
+            { "name": "date", "type": "string", "value": "={{$json.created_at}}" },
+            { "name": "record_id", "type": "string", "value": "={{$json.ticket_id}}" },
+            { "name": "priority", "type": "string", "value": "={{$json.priority}}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "normalize-tickets",
+      "name": "Normalize Tickets",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [680, 220]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "/data/data/customer_surveys.csv",
+        "options": {}
+      },
+      "id": "read-surveys",
+      "name": "Read Customer Surveys File",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [240, 440]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {}
+      },
+      "id": "extract-surveys",
+      "name": "Extract Surveys CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [460, 440]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            { "name": "source", "type": "string", "value": "customer_survey" },
+            { "name": "text", "type": "string", "value": "={{$json.feedback_text}}" },
+            { "name": "category", "type": "string", "value": "={{$json.category}}" },
+            { "name": "date", "type": "string", "value": "={{$json.submitted_at}}" },
+            { "name": "record_id", "type": "string", "value": "={{$json.response_id}}" },
+            { "name": "score", "type": "string", "value": "={{$json.score}}" },
+            { "name": "survey_type", "type": "string", "value": "={{$json.survey_type}}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "normalize-surveys",
+      "name": "Normalize Surveys",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [680, 440]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "merge-all",
+      "name": "Merge All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [900, 220]
+    }
+  ],
+  "connections": {
+    "Read App Reviews File": { "main": [[{ "node": "Extract Reviews CSV", "type": "main", "index": 0 }]] },
+    "Extract Reviews CSV": { "main": [[{ "node": "Normalize Reviews", "type": "main", "index": 0 }]] },
+    "Normalize Reviews": { "main": [[{ "node": "Merge All Sources", "type": "main", "index": 0 }]] },
+    "Read Support Tickets File": { "main": [[{ "node": "Extract Tickets CSV", "type": "main", "index": 0 }]] },
+    "Extract Tickets CSV": { "main": [[{ "node": "Normalize Tickets", "type": "main", "index": 0 }]] },
+    "Normalize Tickets": { "main": [[{ "node": "Merge All Sources", "type": "main", "index": 1 }]] },
+    "Read Customer Surveys File": { "main": [[{ "node": "Extract Surveys CSV", "type": "main", "index": 0 }]] },
+    "Extract Surveys CSV": { "main": [[{ "node": "Normalize Surveys", "type": "main", "index": 0 }]] },
+    "Normalize Surveys": { "main": [[{ "node": "Merge All Sources", "type": "main", "index": 2 }]] }
+  }
+}

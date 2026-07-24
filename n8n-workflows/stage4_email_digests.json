@@ -1,0 +1,146 @@
+{
+  "name": "Customer Feedback Router - Stage 4 Email Digests",
+  "nodes": [
+    {
+      "parameters": { "aggregate": "aggregateAllItemData", "options": {} },
+      "id": "agg-finance",
+      "name": "Aggregate Finance Clusters",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [2400, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const clusters = $input.first().json.data;\nconst rows = clusters.map(c => `\n  <div style=\"margin-bottom:20px;padding:12px;border-left:4px solid #333;\">\n    <h3 style=\"margin:0 0 4px 0;\">${c.category} \u2192 ${c.subcategory} <span style=\"color:#888;font-weight:normal;\">(${c.volume} items)</span></h3>\n    <p style=\"margin:4px 0;\"><b>Examples:</b><br>${c.example_items.map(e => '- ' + e).join('<br>')}</p>\n    <p style=\"margin:4px 0;\"><b>Recommendation:</b> ${c.recommendation}</p>\n  </div>`).join('');\n\nconst html = `<h2>Weekly Customer Feedback Digest - Finance</h2>\n<p>${clusters.length} issue cluster(s) routed to your team this week.</p>\n${rows}`;\n\nreturn [{ json: { html_body: html, team: 'Finance', cluster_count: clusters.length } }];"
+      },
+      "id": "format-finance",
+      "name": "Format Finance Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2620, 0]
+    },
+    {
+      "parameters": {
+        "fromEmail": "feedback-router@portfolio-demo.local",
+        "toEmail": "finance-team@portfolio-demo.local",
+        "subject": "=Weekly Customer Feedback Digest - Finance ({{$json.cluster_count}} clusters)",
+        "html": "={{$json.html_body}}",
+        "options": {}
+      },
+      "id": "send-finance",
+      "name": "Send Finance Digest Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2840, 0]
+    },
+
+    {
+      "parameters": { "aggregate": "aggregateAllItemData", "options": {} },
+      "id": "agg-product",
+      "name": "Aggregate Product Clusters",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [2400, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const clusters = $input.first().json.data;\nconst rows = clusters.map(c => `\n  <div style=\"margin-bottom:20px;padding:12px;border-left:4px solid #333;\">\n    <h3 style=\"margin:0 0 4px 0;\">${c.category} \u2192 ${c.subcategory} <span style=\"color:#888;font-weight:normal;\">(${c.volume} items)</span></h3>\n    <p style=\"margin:4px 0;\"><b>Examples:</b><br>${c.example_items.map(e => '- ' + e).join('<br>')}</p>\n    <p style=\"margin:4px 0;\"><b>Recommendation:</b> ${c.recommendation}</p>\n  </div>`).join('');\n\nconst html = `<h2>Weekly Customer Feedback Digest - Product</h2>\n<p>${clusters.length} issue cluster(s) routed to your team this week.</p>\n${rows}`;\n\nreturn [{ json: { html_body: html, team: 'Product', cluster_count: clusters.length } }];"
+      },
+      "id": "format-product",
+      "name": "Format Product Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2620, 220]
+    },
+    {
+      "parameters": {
+        "fromEmail": "feedback-router@portfolio-demo.local",
+        "toEmail": "product-team@portfolio-demo.local",
+        "subject": "=Weekly Customer Feedback Digest - Product ({{$json.cluster_count}} clusters)",
+        "html": "={{$json.html_body}}",
+        "options": {}
+      },
+      "id": "send-product",
+      "name": "Send Product Digest Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2840, 220]
+    },
+
+    {
+      "parameters": { "aggregate": "aggregateAllItemData", "options": {} },
+      "id": "agg-growth",
+      "name": "Aggregate Growth Clusters",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [2400, 440]
+    },
+    {
+      "parameters": {
+        "jsCode": "const clusters = $input.first().json.data;\nconst rows = clusters.map(c => `\n  <div style=\"margin-bottom:20px;padding:12px;border-left:4px solid #333;\">\n    <h3 style=\"margin:0 0 4px 0;\">${c.category} \u2192 ${c.subcategory} <span style=\"color:#888;font-weight:normal;\">(${c.volume} items)</span></h3>\n    <p style=\"margin:4px 0;\"><b>Examples:</b><br>${c.example_items.map(e => '- ' + e).join('<br>')}</p>\n    <p style=\"margin:4px 0;\"><b>Recommendation:</b> ${c.recommendation}</p>\n  </div>`).join('');\n\nconst html = `<h2>Weekly Customer Feedback Digest - Growth</h2>\n<p>${clusters.length} issue cluster(s) routed to your team this week.</p>\n${rows}`;\n\nreturn [{ json: { html_body: html, team: 'Growth', cluster_count: clusters.length } }];"
+      },
+      "id": "format-growth",
+      "name": "Format Growth Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2620, 440]
+    },
+    {
+      "parameters": {
+        "fromEmail": "feedback-router@portfolio-demo.local",
+        "toEmail": "growth-team@portfolio-demo.local",
+        "subject": "=Weekly Customer Feedback Digest - Growth ({{$json.cluster_count}} clusters)",
+        "html": "={{$json.html_body}}",
+        "options": {}
+      },
+      "id": "send-growth",
+      "name": "Send Growth Digest Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2840, 440]
+    },
+
+    {
+      "parameters": { "aggregate": "aggregateAllItemData", "options": {} },
+      "id": "agg-cs",
+      "name": "Aggregate CS Clusters",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [2400, 660]
+    },
+    {
+      "parameters": {
+        "jsCode": "const clusters = $input.first().json.data;\nconst rows = clusters.map(c => `\n  <div style=\"margin-bottom:20px;padding:12px;border-left:4px solid #333;\">\n    <h3 style=\"margin:0 0 4px 0;\">${c.category} \u2192 ${c.subcategory} <span style=\"color:#888;font-weight:normal;\">(${c.volume} items)</span></h3>\n    <p style=\"margin:4px 0;\"><b>Examples:</b><br>${c.example_items.map(e => '- ' + e).join('<br>')}</p>\n    <p style=\"margin:4px 0;\"><b>Recommendation:</b> ${c.recommendation}</p>\n  </div>`).join('');\n\nconst html = `<h2>Weekly Customer Feedback Digest - CS</h2>\n<p>${clusters.length} issue cluster(s) routed to your team this week.</p>\n${rows}`;\n\nreturn [{ json: { html_body: html, team: 'CS', cluster_count: clusters.length } }];"
+      },
+      "id": "format-cs",
+      "name": "Format CS Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2620, 660]
+    },
+    {
+      "parameters": {
+        "fromEmail": "feedback-router@portfolio-demo.local",
+        "toEmail": "cs-team@portfolio-demo.local",
+        "subject": "=Weekly Customer Feedback Digest - CS ({{$json.cluster_count}} clusters)",
+        "html": "={{$json.html_body}}",
+        "options": {}
+      },
+      "id": "send-cs",
+      "name": "Send CS Digest Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [2840, 660]
+    }
+  ],
+  "connections": {
+    "Aggregate Finance Clusters": { "main": [[{ "node": "Format Finance Digest", "type": "main", "index": 0 }]] },
+    "Format Finance Digest": { "main": [[{ "node": "Send Finance Digest Email", "type": "main", "index": 0 }]] },
+    "Aggregate Product Clusters": { "main": [[{ "node": "Format Product Digest", "type": "main", "index": 0 }]] },
+    "Format Product Digest": { "main": [[{ "node": "Send Product Digest Email", "type": "main", "index": 0 }]] },
+    "Aggregate Growth Clusters": { "main": [[{ "node": "Format Growth Digest", "type": "main", "index": 0 }]] },
+    "Format Growth Digest": { "main": [[{ "node": "Send Growth Digest Email", "type": "main", "index": 0 }]] },
+    "Aggregate CS Clusters": { "main": [[{ "node": "Format CS Digest", "type": "main", "index": 0 }]] },
+    "Format CS Digest": { "main": [[{ "node": "Send CS Digest Email", "type": "main", "index": 0 }]] }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "Customer Feedback Router - Stage 5 Slack Summary",
+  "nodes": [
+    {
+      "parameters": { "aggregate": "aggregateAllItemData", "options": {} },
+      "id": "agg-all-clusters",
+      "name": "Aggregate All Clusters",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [2140, 900]
+    },
+    {
+      "parameters": {
+        "jsCode": "const clusters = $input.first().json.data;\nconst sorted = [...clusters].sort((a, b) => b.volume - a.volume);\nconst top = sorted.slice(0, 5);\n\nconst teamEmoji = { Finance: '\\ud83d\\udcb0', Product: '\\ud83d\\udee0\\ufe0f', Growth: '\\ud83c\\udfa8', CS: '\\ud83c\\udfa7' };\nconst totalVolume = sorted.reduce((s, c) => s + c.volume, 0);\n\nconst blocks = [\n  {\n    type: 'header',\n    text: { type: 'plain_text', text: '\\ud83e\\udd89 Daily Feedback Snapshot', emoji: true }\n  },\n  {\n    type: 'context',\n    elements: [{ type: 'mrkdwn', text: `${sorted.length} clusters across all teams \\u00b7 ${totalVolume} total reports` }]\n  },\n  { type: 'divider' }\n];\n\ntop.forEach((c, i) => {\n  const emoji = teamEmoji[c.team] || '\\ud83d\\udccc';\n  blocks.push({\n    type: 'section',\n    text: {\n      type: 'mrkdwn',\n      text: `*${i + 1}. ${emoji} ${c.team} \\u2014 ${c.category} \\u2192 ${c.subcategory}*  \\`${c.volume} reports\\`\\n_\"${c.top_quote}\"_\\n*Action:* ${c.action_summary}`\n    }\n  });\n});\n\nblocks.push({ type: 'divider' });\nblocks.push({\n  type: 'context',\n  elements: [{ type: 'mrkdwn', text: 'Full details in this week\\'s email digest \\u00b7 Customer Feedback Router' }]\n});\n\nreturn [{ json: { blocks } }];"
+      },
+      "id": "format-slack",
+      "name": "Format Slack Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2360, 900]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { blocks: $json.blocks } }}",
+        "options": {}
+      },
+      "id": "send-slack",
+      "name": "Send Slack Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2580, 900]
+    }
+  ],
+  "connections": {
+    "Aggregate All Clusters": { "main": [[{ "node": "Format Slack Summary", "type": "main", "index": 0 }]] },
+    "Format Slack Summary": { "main": [[{ "node": "Send Slack Summary", "type": "main", "index": 0 }]] }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "name": "Customer Feedback Router - Stage 2 AI Classification",
+  "nodes": [
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "aggregate-items",
+      "name": "Aggregate All Items",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [1120, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.first().json.data;\n\nconst lines = items.map((item, idx) => {\n  return `${idx + 1}. [source: ${item.source}] [category: ${item.category}] ${item.text}`;\n});\n\nreturn [{ json: { formatted_items: lines.join('\\n') } }];"
+      },
+      "id": "format-items",
+      "name": "Format Items For Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 220]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is a batch of {{$json.formatted_items.split('\\n').length}} customer feedback items from a language-learning app. Classify, cluster, and generate recommendations as instructed.\n\nITEMS:\n{{$json.formatted_items}}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "systemMessage",
+              "message": "You are a customer feedback classification assistant for a language-learning app. You will be given a batch of customer feedback items (from app reviews, support tickets, or customer surveys). Each item includes its source, original text, and a pre-assigned top-level category.\n\nFor each item:\n1. Confirm or correct the top-level category if the text clearly doesn't match the assigned one.\n2. Assign a subcategory. Use one of these seed subcategories per category if it fits:\n   - Monetization/Paywall: Hearts/paywall mechanics, Ad experience, Billing/refund issue, Pricing transparency\n   - Bug/Technical: Crashes, Audio/mic recognition, Sync/progress loss, Scoring errors\n   - Content/Curriculum Quality: Difficulty pacing, Dialect/content relevance, Repetitive review content\n   - UX/Usability: Navigation/findability, Accessibility, Interaction friction\n   - Customer Service: Response time, Resolution quality, Escalation handling\n   Only invent a new subcategory if the item clearly does not fit any seed subcategory AND you expect at least one other item in this batch to share it.\n3. Skip items categorized as 'Positive/No Action' or 'Uncategorized' - do not generate a subcategory or recommendation for these.\n\nAfter classifying all items, group them by category + subcategory and output the clusters. Team mapping: Monetization/Paywall -> Finance, Bug/Technical -> Product, Content/Curriculum Quality -> Product, UX/Usability -> Growth, Customer Service -> CS.\n\nRecommendations must be specific enough for the named team to act on directly - avoid vague language like 'monitor the situation' or 'look into this further'."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "llm-chain",
+      "name": "Classify and Cluster (LLM Chain)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [1560, 220]
+    },
+    {
+      "parameters": {
+        "model": "claude-sonnet-4-6",
+        "options": {
+          "maxTokensToSample": 4096
+        }
+      },
+      "id": "anthropic-model",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [1500, 420]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"clusters\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"category\": { \"type\": \"string\" },\n          \"subcategory\": { \"type\": \"string\" },\n          \"team\": { \"type\": \"string\" },\n          \"volume\": { \"type\": \"number\" },\n          \"example_items\": { \"type\": \"array\", \"items\": { \"type\": \"string\" } },\n          \"recommendation\": { \"type\": \"string\" }\n        },\n        \"required\": [\"category\", \"subcategory\", \"team\", \"volume\", \"example_items\", \"recommendation\"]\n      }\n    }\n  },\n  \"required\": [\"clusters\"]\n}"
+      },
+      "id": "output-parser",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [1700, 420]
+    }
+  ],
+  "connections": {
+    "Aggregate All Items": { "main": [[{ "node": "Format Items For Prompt", "type": "main", "index": 0 }]] },
+    "Format Items For Prompt": { "main": [[{ "node": "Classify and Cluster (LLM Chain)", "type": "main", "index": 0 }]] },
+    "Anthropic Chat Model": { "ai_languageModel": [[{ "node": "Classify and Cluster (LLM Chain)", "type": "ai_languageModel", "index": 0 }]] },
+    "Structured Output Parser": { "ai_outputParser": [[{ "node": "Classify and Cluster (LLM Chain)", "type": "ai_outputParser", "index": 0 }]] }
+  }
+}

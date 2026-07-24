@@ -1,0 +1,36 @@
+response_id,survey_type,score,feedback_text,category,submitted_at
+SUR-2027,CSAT,5,,Positive/No Action,2024-09-06
+SUR-2003,NPS,4,Content difficulty jumps around too much between levels.,Content/Curriculum Quality,2024-09-07
+SUR-2025,CSAT,3,Wish the courses had more practical everyday vocabulary.,Content/Curriculum Quality,2024-09-13
+SUR-2016,NPS,3,Feels like the app is designed to push subscriptions constantly.,Monetization/Paywall,2024-09-13
+SUR-2013,NPS,7,,Uncategorized,2024-09-21
+SUR-2035,CSAT,4,,Uncategorized,2024-09-29
+SUR-2008,NPS,3,Support never got back to me about my ticket.,Customer Service,2024-10-01
+SUR-2001,NPS,2,Too many ads and the hearts system is basically forcing me to pay.,Monetization/Paywall,2024-10-06
+SUR-2019,NPS,10,,Positive/No Action,2024-10-16
+SUR-2033,CSAT,5,"Simple and effective, exactly what I needed.",Positive/No Action,2024-10-17
+SUR-2006,NPS,6,,Uncategorized,2024-10-18
+SUR-2032,CSAT,3,Ticket got closed without actually fixing my issue.,Customer Service,2024-10-19
+SUR-2014,NPS,1,Lost all my progress after the last update.,Bug/Technical,2024-10-30
+SUR-2002,NPS,3,App keeps crashing when I open a lesson.,Bug/Technical,2024-11-02
+SUR-2029,CSAT,3,ok,Uncategorized,2024-11-07
+SUR-2015,NPS,9,"Love the gamification, keeps me motivated.",Positive/No Action,2024-11-08
+SUR-2030,CSAT,4,Enjoying the new music feature.,Positive/No Action,2024-11-19
+SUR-2017,NPS,6,n/a,Uncategorized,2024-11-21
+SUR-2011,NPS,8,"Good app, wish there were less ads.",Monetization/Paywall,2024-11-28
+SUR-2031,CSAT,2,Audio doesn't play half the time during lessons.,Bug/Technical,2024-12-17
+SUR-2023,CSAT,1,App froze on the loading screen for two days straight.,Bug/Technical,2024-12-20
+SUR-2005,NPS,1,Charged me after I cancelled my subscription.,Monetization/Paywall,2024-12-24
+SUR-2020,NPS,5,Some lessons feel repetitive after a while.,Content/Curriculum Quality,2025-01-20
+SUR-2026,CSAT,2,The app isn't very accessible with a screen reader.,UX/Usability,2025-01-26
+SUR-2028,CSAT,1,Got charged for a plan I never signed up for.,Monetization/Paywall,2025-01-29
+SUR-2018,NPS,2,Waited weeks for a reply to my billing question.,Customer Service,2025-02-01
+SUR-2004,NPS,9,"Really enjoy it, use it daily.",Positive/No Action,2025-02-04
+SUR-2010,NPS,2,Speaking exercises never pick up my voice.,Bug/Technical,2025-02-14
+SUR-2021,CSAT,2,Payment issue still not resolved after contacting support twice.,Customer Service,2025-02-23
+SUR-2007,NPS,10,Best language app I've used.,Positive/No Action,2025-02-27
+SUR-2024,CSAT,5,"Great experience, no complaints.",Positive/No Action,2025-03-01
+SUR-2022,CSAT,4,"Pretty happy overall, occasional ad annoyance.",Monetization/Paywall,2025-03-07
+SUR-2009,NPS,5,fine i guess,Uncategorized,2025-03-09
+SUR-2012,NPS,4,Hard to find basic settings like streak freeze.,UX/Usability,2025-03-22
+SUR-2034,CSAT,2,Too many taps required just to finish one lesson.,UX/Usability,2025-04-06
